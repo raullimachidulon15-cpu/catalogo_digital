@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de pedidos | Mi Tienda</title>
+    <link rel="stylesheet" href="{% static 'tienda/css/estilos.css' %}">
+</head>
+<body>
+    <!-- ENCABEZADO -->
+    <header class="encabezado">
+        <div class="contenedor barra">
+            <a href="{% url 'inicio' %}" class="logo">
+                <span class="logo-icono">🛍️</span>
+                <span>Mi Tienda</span>
+            </a>
+            <nav class="navegacion">
+                <a href="{% url 'inicio' %}">Inicio</a>
+                <a href="{% url 'inicio' %}#categorias">Categorías</a>
+                <a href="{% url 'inicio' %}#productos">Productos</a>
+                <a href="{% url 'historial_pedidos' %}">Mis pedidos</a>
+            </nav>
+            <a href="{% url 'ver_carrito' %}" class="boton-carrito">
+                🛒 Mi carrito
+            </a>
+        </div>
+    </header>
+    <main>
+        <section class="seccion contenedor historial-contenedor">
+            <div class="titulo-seccion">
+                <div>
+                    <h1>Historial de pedidos</h1>
+                    <p>Ingresa tus datos para consultar tus compras.</p>
+                </div>
+            </div>
+            <!-- MENSAJES -->
+            {% if messages %}
+                {% for mensaje in messages %}
+                    <div class="mensaje">
+                        {{ mensaje }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            <!-- FORMULARIO DE BÚSQUEDA -->
+            <form method="POST" class="historial-formulario">
+                {% csrf_token %}
+                <input type="text" name="nombre" placeholder="Nombre completo" value="{{ nombre }}" required >
+                <input type="tel" name="telefono" placeholder="Número de teléfono" value="{{ telefono }}" required >
+                <button type="submit"> Consultar pedidos </button>
+            </form>
+            <!-- RESULTADOS -->
+            {% if consultado %}
+                {% if pedidos %}
+                    <h2>Mis compras</h2>
+                    {% for pedido in pedidos %}
+                        <article class="pedido-historial">
+                            <div class="pedido-info">
+                                <h3>Pedido: {{ pedido.codigo }}</h3>
+                                <p>
+                                    <strong>Fecha:</strong>
+                                    {{ pedido.fecha|date:"d/m/Y H:i" }}
+                                </p>
+                                <p>
+                                    <strong>Estado:</strong>
+                                    {{ pedido.get_estado_display }}
+                                </p>
+                                <h4>Productos:</h4>
+                                {% for detalle in pedido.detalles.all %}
+                                    <p class="detalle-pedido">
+                                        <span>{{ detalle.producto_nombre }}</span>
+                                        <span>x {{ detalle.cantidad }}</span>
+                                        <strong>Bs. {{ detalle.subtotal }}</strong>
+                                    </p>
+                                {% endfor %}
+                                <h3> Total: Bs. {{ pedido.total }} </h3>
+                            </div>
+                        </article>
+                    {% endfor %}
+                {% else %}
+                    <p>
+                        No se encontraron pedidos con esos datos.
+                        Verifica tu nombre y número de teléfono.
+                    </p>
+                {% endif %}
+            {% endif %}
+        </section>
+    </main>
+    <!-- PIE DE PÁGINA -->
+    <footer class="pie-pagina">
+        <div class="contenedor">
+            <h2>Mi Tienda</h2>
+            <p>Gracias por visitar nuestro catálogo digital.</p>
+        </div>
+    </footer>
+</body>
+</html>

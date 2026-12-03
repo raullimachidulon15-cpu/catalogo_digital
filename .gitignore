@@ -1,0 +1,27 @@
+# Entorno virtual
+pruebas/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Django
+*.log
+staticfiles/
+
+# Archivos secretos
+.env
+
+# Base de datos local
+db.sqlite3
+#fotografia
+media/
+# Editor
+.vscode/
+.idea/
+
+# Sistema operativo
+Thumbs.db
+.DS_Store

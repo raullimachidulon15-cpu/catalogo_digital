@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"content="width=device-width, initial-scale=1.0">
+    <title>Mi carrito</title>
+    <link rel="stylesheet"href="{% static 'tienda/css/estilos.css' %}">
+</head>
+<body>
+    <header class="encabezado">
+        <div class="contenedor barra">
+            <a href="{% url 'inicio' %}" class="logo">🛍️ Mi Tienda</a>
+            <nav class="navegacion">
+                <a href="{% url 'inicio' %}">Catálogo</a>
+                <a href="{% url 'ver_carrito' %}">Mi carrito</a>
+            </nav>
+        </div>
+    </header>
+    <main class="contenedor seccion">
+        <h1>Mi carrito de compras</h1>
+        <p>Revisa los productos que deseas comprar.</p>
+        <!-- MENSAJES -->
+        {% if messages %}
+            {% for mensaje in messages %}
+                <div class="mensaje">
+                    {{ mensaje }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% if productos %}
+            <div class="carrito-lista">
+                {% for item in productos %}
+                    <article class="carrito-producto">
+                        <div class="carrito-imagen">
+                            {% if item.producto.imagen %}
+                                <img src="{{ item.producto.imagen.url }}" alt="{{ item.producto.nombre }}">
+                            {% else %}
+                                📦
+                            {% endif %}
+                        </div>
+                        <div class="carrito-detalle">
+                            <h3>{{ item.producto.nombre }}</h3>
+                            <p>Precio unitario: Bs {{ item.producto.precio|floatformat:2 }}</p>
+                            <p>
+                                Subtotal:
+                                <strong>Bs {{ item.subtotal|floatformat:2 }}</strong>
+                            </p>
+                            <span>Existencias:{{ item.producto.stock }}</span>
+                            <form method="POST" action="{% url 'actualizar_carrito' item.producto.id %}" class="form-cantidad">
+                                {% csrf_token %}
+                                <label>Cantidad:</label>
+                                <input type="number" name="cantidad" min="1" max="{{ item.producto.stock }}" value="{{ item.cantidad }}" required>
+                                <button type="submit">Actualizar</button>
+                            </form>
+                            <form
+                                method="POST" action="{% url 'eliminar_carrito' item.producto.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="boton-eliminar"> Eliminar producto </button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+            <div class="resumen-carrito">
+                <h2>Resumen de compra</h2>
+                <p>
+                    Unidades:
+                    <strong>{{ cantidad_carrito }}</strong>
+                </p>
+                <h3>Total: Bs {{ total|floatformat:2 }}</h3>
+                <form method="POST" action="{% url 'vaciar_carrito' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="boton-eliminar"> Vaciar carrito</button>
+                </form>
+                <a href="{% url 'inicio' %}" class="boton-secundario"> Seguir comprando </a>
+                <a href="{% url 'finalizar_compra' %}" class="boton-finalizar"> Continuar con el pedido </a>
+            </div>
+        {% else %}
+            <div class="carrito-vacio">
+                <span>🛒</span>
+                <h2>Tu carrito está vacío</h2>
+                <p> Todavía no has agregado productos. </p>
+                <a href="{% url 'inicio' %}" class="boton-finalizar"> Explorar productos </a>
+            </div>
+        {% endif %}
+    </main>
+    <footer class="pie-pagina">
+        <div class="contenedor">
+            <h2>Mi Tienda</h2>
+            <p>Gracias por visitarnos.</p>
+        </div>
+    </footer>
+</body>
+</html>

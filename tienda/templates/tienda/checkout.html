@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finalizar compra</title>
+    <link rel="stylesheet" href="{% static 'tienda/css/estilos.css' %}">
+</head>
+<body>
+    <header class="encabezado">
+        <div class="contenedor barra">
+            <a href="{% url 'inicio' %}" class="logo"> 🛍️ Mi Tienda </a>
+            <nav class="navegacion">
+                <a href="{% url 'inicio' %}">Catálogo</a>
+                <a href="{% url 'ver_carrito' %}">Mi carrito</a>
+            </nav>
+        </div>
+    </header>
+    <main class="contenedor seccion">
+        <h1>Finalizar compra</h1>
+        <p>Completa tus datos para registrar tu pedido.</p>
+        {% if messages %}
+            {% for mensaje in messages %}
+                <div class="mensaje"> {{ mensaje }} </div>
+            {% endfor %}
+        {% endif %}
+        <div class="checkout-contenedor">
+            <!-- DATOS DEL CLIENTE -->
+            <section class="checkout-formulario">
+                <h2>Datos del cliente</h2>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="campo-formulario">
+                        <label for="{{ formulario.nombre.id_for_label }}"> Nombre completo </label>
+                        {{ formulario.nombre }}
+                        {{ formulario.nombre.errors }}
+                    </div>
+                    <div class="campo-formulario">
+                        <label for="{{ formulario.telefono.id_for_label }}"> Teléfono </label>
+                        {{ formulario.telefono }}
+                        {{ formulario.telefono.errors }}
+                    </div>
+                    <div class="campo-formulario">
+                        <label for="{{ formulario.direccion.id_for_label }}"> Dirección de entrega </label>
+                        {{ formulario.direccion }}
+                        {{ formulario.direccion.errors }}
+                    </div>
+                    <div class="campo-formulario">
+                        <label for="{{ formulario.referencia.id_for_label }}"> Referencia de ubicación </label>
+                        {{ formulario.referencia }}
+                        {{ formulario.referencia.errors }}
+                    </div>
+                    <button type="submit" class="boton-finalizar"> Registrar pedido </button>
+                </form>
+            </section>
+            <!-- RESUMEN DEL PEDIDO -->
+            <section class="checkout-resumen">
+                <h2>Resumen de compra</h2>
+                {% for item in productos %}
+                    <div class="checkout-producto">
+                        <div>
+                            <strong> {{ item.producto.nombre }} </strong>
+                            <p> {{ item.cantidad }} unidad(es) </p>
+                        </div>
+                        <strong> Bs {{ item.subtotal|floatformat:2 }} </strong>
+                    </div>
+                {% endfor %}
+                <hr>
+                <div class="checkout-total">
+                    <strong>Total:</strong>
+                    <strong> Bs {{ total|floatformat:2 }} </strong>
+                </div>
+            </section>
+        </div>
+    </main>
+    <footer class="pie-pagina">
+        <div class="contenedor">
+            <h2>Mi Tienda</h2>
+            <p>Gracias por visitarnos.</p>
+        </div>
+    </footer>
+</body>
+</html>

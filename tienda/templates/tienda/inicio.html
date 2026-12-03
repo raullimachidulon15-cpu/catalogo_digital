@@ -1,0 +1,197 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"content="width=device-width, initial-scale=1.0">
+    <title>Mi tienda | Catálogo digital</title>
+    <link rel="stylesheet"href="{% static 'tienda/css/estilos.css' %}">
+</head>
+
+<body>
+    <!-- ENCABEZADO -->
+    <header class="encabezado">
+        <div class="contenedor barra">
+            <a href="{% url 'inicio' %}" class="logo">
+                <span class="logo-icono">🛍️</span>
+                <span>Mi Tienda</span>
+            </a>
+            <nav class="navegacion">
+                <a href="{% url 'inicio' %}">Inicio</a>
+                <a href="#categorias">Categorías</a>
+                <a href="#productos">Productos</a>
+                <a href="{% url 'historial_pedidos' %}">Mis pedidos</a>
+
+            </nav>
+            <a href="{% url 'ver_carrito' %}" class="boton-carrito">
+                🛒 Mi carrito
+                <span class="contador">{{ caantidad_carrito}}</span>
+            </a>
+        </div>
+    </header>
+    <!-- CONTENIDO PRINCIPAL -->
+    <main>
+        <div class="contador">
+            {% if messages %}
+                {% for mensaje in messages%}
+                    <div class="mensaje">
+                        {{mensaje}}
+                    </div>
+                {% endfor %}
+            {% endif %}            
+        <!-- PRESENTACIÓN -->
+        <section class="presentacion">
+            <div class="contenedor">
+                <span class="etiqueta">
+                    BIENVENIDO A NUESTRA TIENDA
+                </span>
+                <h1>
+                    Encuentra lo que necesitas
+                </h1>
+                <p>
+                    Explora nuestro catálogo y descubre
+                    productos a excelentes precios.
+                </p>
+            </div>
+        </section>
+        <!-- CATEGORÍAS -->
+        <section class="seccion contenedor"
+                 id="categorias">
+            <div class="titulo-seccion">
+                <div>
+                    <h2>Nuestras categorías</h2>
+                    <p>
+                        Explora nuestros productos por categoría.
+                    </p>
+                </div>
+            </div>
+            <div class="categorias">
+                <a href="{% url 'inicio' %}"
+                   class="categoria-card">
+                    <span>🛍️</span>
+                    <h3>Todos</h3>
+                </a>
+                {% for categoria in categorias %}
+                    <a href="?categoria={{ categoria.id }}"
+                       class="categoria-card">
+                        <span>📦</span>
+                        <h3>{{ categoria.nombre }}</h3>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+        <!-- PRODUCTOS -->
+        <section class="seccion contenedor"
+                 id="productos">
+            <div class="titulo-seccion">
+                <div>
+                    <h2>Nuestros productos</h2>
+                    <p>
+                        Encuentra el producto que estás buscando.
+                    </p>
+                </div>
+            </div>
+            <!-- BUSCADOR -->
+            <form method="GET" class="buscador">
+                <input
+                    type="text"
+                    name="buscar"
+                    placeholder="Buscar productos..."
+                    value="{{ busqueda }}"
+                >
+                {% if categoria_seleccionada %}
+                    <input
+                        type="hidden"
+                        name="categoria"
+                        value="{{ categoria_seleccionada }}"
+                    >
+                {% endif %}
+                <button type="submit">
+                    Buscar
+                </button>
+            </form>
+            <!-- LISTA DE PRODUCTOS -->
+            <div class="productos">
+                {% for producto in productos %}
+                    <article class="producto-card">
+                        <div class="producto-imagen">
+                            {% if producto.imagen %}
+                                <img
+                                    src="{{ producto.imagen.url }}"
+                                    alt="{{ producto.nombre }}"
+                                >
+                            {% else %}
+                                <div class="sin-imagen">
+                                    📦
+                                    <span>Sin fotografía</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="producto-info">
+                            <span class="producto-categoria">
+                                {{ producto.categoria.nombre }}
+                            </span>
+                            <h3>
+                                {{ producto.nombre }}
+                            </h3>
+                            <p class="descripcion">
+                                {{ producto.descripcion|default:"Producto disponible en nuestra tienda."|truncatewords:15 }}
+                            </p>
+                            <div class="producto-pie">
+                                <span class="precio">
+                                    Bs {{ producto.precio|floatformat:2 }}
+                                </span>
+                                <span class="stock">
+                                    {{ producto.stock }} disponibles
+                                </span>
+                            </div>
+                            
+                            <form
+                                method="POST"
+                                action="{% url 'agregar_carrito' producto.id %}"
+                            >
+                                {% csrf_token %}
+                                <input
+                                    type="hidden"
+                                    name="cantidad"
+                                    value="1"
+                                >
+                                <button
+                                     type="submit"
+                                    class="boton-agregar"
+                                >
+                                    Agregar al carrito
+                                </button>
+                            </form>
+
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="sin-productos">
+                        <span>🔎</span>
+                        <h3>No encontramos productos</h3>
+                        <p>
+                            Prueba con otra búsqueda o categoría.
+                        </p>
+                        <a href="{% url 'inicio' %}">
+                            Ver todos los productos
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+    <!-- PIE DE PÁGINA -->
+    <footer class="pie-pagina">
+        <div class="contenedor">
+            <h2>Mi Tienda</h2>
+            <p>
+                Gracias por visitar nuestro catálogo digital.
+            </p>
+            <p class="copyright">
+                © 2026 Mi Tienda. Todos los derechos reservados.
+            </p>
+        </div>
+    </footer>
+</body>
+</html>

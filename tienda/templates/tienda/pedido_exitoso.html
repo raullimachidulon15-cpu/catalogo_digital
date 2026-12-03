@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido registrado</title>
+    <link rel="stylesheet" href="{% static 'tienda/css/estilos.css' %}">
+</head>
+<body>
+    <main class="contenedor seccion">
+        <div class="pedido-exitoso">
+            <div class="pedido-icono">✓</div>
+            <h1>¡Pedido registrado!</h1>
+            <p> Tu pedido fue guardado correctamente. </p>
+            <div class="pedido-informacion">
+                <p> Código de pedido: </p>
+                <strong> {{ pedido.codigo }} </strong>
+                <p> Cliente: {{ pedido.cliente.nombre }} </p>
+                <p> Fecha: {{ pedido.fecha|date:"d/m/Y H:i" }} </p>
+                <p> Estado: {{ pedido.get_estado_display }} </p>
+                <h2> Total: Bs {{ pedido.total|floatformat:2 }} </h2>
+            </div>
+            <h3>Productos registrados</h3>
+            {% for detalle in pedido.detalles.all %}
+                <div class="checkout-producto">
+                    <span> {{ detalle.producto_nombre }} × {{ detalle.cantidad }} </span>
+                    <strong> Bs {{ detalle.subtotal|floatformat:2 }} </strong>
+                </div>
+            {% endfor %}
+            <a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="boton-whatsapp"> Enviar pedido por WhatsApp </a>   
+            <a href="{% url 'inicio' %}" class="boton-finalizar"> Volver al catálogo </a>
+        </div>
+    </main>
+</body>
+</html>
