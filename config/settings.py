@@ -40,11 +40,11 @@ if render_host:
     ALLOWED_HOSTS.append(render_host)
 
 CSRF_TRUSTED_ORIGINS = [
-    f"https://{host}"
+    f"https://mi-tienda-2-tkjf.onrender.com"
     for host in ALLOWED_HOSTS
 ]
 
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")   
 INSTALLED_APPS = [
     'jazzmin',
     'django.contrib.admin',
