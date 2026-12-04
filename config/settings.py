@@ -21,11 +21,9 @@ SECRET_KEY = os.environ.get(
     'clave-local-solo-para-desarrollo'
 )
 
-DEBUG = os.environ.get('DEBUG', 'True').lower() in (
+DEBUG = os.environ.get("DEBUG", "FaLse").lower() in (
     'true', '1', 'yes'
 )
-
-import os
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -33,14 +31,13 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
-# Detectar automáticamente el dominio de Render
 render_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
 
-if render_host:
+if render_host and render_host not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(render_host)
 
 CSRF_TRUSTED_ORIGINS = [
-    f"https://mi-tienda-2-tkjf.onrender.com"
+    f"https://{host}"
     for host in ALLOWED_HOSTS
 ]
 
